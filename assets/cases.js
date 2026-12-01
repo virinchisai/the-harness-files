@@ -2,9 +2,9 @@ const cases = [
   {
     tab: 'The missing edit', kind: 'Introduction · Hypothetical run',
     title: 'The case of the missing edit',
-    lead: 'Both agents find that the checkout function reads the first item in an empty cart. Both propose the same fix. Only one leaves behind working code.',
-    evidence: 'Run A: test passed. Run B: test failed. Both started from the same commit.',
-    ask: 'Which record would you open first?',
+    lead: 'Both runs use the same model, settings, prompt, and starting commit. The prompt asks for an empty-cart fix and both tests.',
+    evidence: 'Both runs diagnose the same bug and propose the same patch. The empty-cart test passes after Run A and fails after Run B.',
+    ask: 'Which record best explains the different test results?',
     choices: ['The model’s final explanation', 'The response to the file-write request', 'The time each agent spent'],
     answer: 1,
     notes: [
@@ -12,7 +12,7 @@ const cases = [
       'A’s write succeeded. B’s workspace was read-only. The harness enforced the permission, so B’s correct diagnosis never became a patch.',
       'Timing could explain a timeout. Here the tests completed in both runs. Inspect the step that could have changed the repository.'
     ],
-    trace: 'Illustrative trace · hypothetical case\n\nA  file.write(cart.py)  → applied\nB  file.write(cart.py)  → denied: read-only workspace\n\nBoth agents proposed the same edit.'
+    trace: 'Illustrative trace · hypothetical case\n\nA  file.write(cart.py)  → applied\n   Diff: cart.py changed\n   Empty cart: PASS · Two items: PASS\n\nB  file.write(cart.py)  → denied: read-only workspace\n   Diff: no changes\n   Empty cart: FAIL · Two items: PASS'
   },
   {
     tab: 'The green test', kind: 'Literature review · Hypothetical patch',
