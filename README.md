@@ -6,7 +6,7 @@ An interactive engineering blog by **Virinchi Sai Athmakuri**. Inspect evidence,
 
 | Post | Read online | Source |
 | --- | --- | --- |
-| When you need an agent harness | [Part 1](https://virinchisai.github.io/the-harness-files/part-1/) | [Markdown](part-1.md) |
+| Both agents found the bug. Only one fixed it | [Part 1](https://virinchisai.github.io/the-harness-files/part-1/) | [Markdown](part-1.md) |
 | Who Chooses the Next Step? | [Part 2](https://virinchisai.github.io/the-harness-files/part-2/) | [Markdown](part-2.md) |
 | The Reasoning Setting I Left Out of a NuGuard Benchmark | [Part 3](https://virinchisai.github.io/the-harness-files/part-3/) | [Markdown](part-3.md) |
 
