@@ -1,0 +1,6 @@
+title: The Harness Files
+description: Three interactive cases about agent harnesses, software tests, and benchmark evidence.
+url: "https://virinchisai.github.io"
+baseurl: "/the-harness-files"
+markdown: kramdown
+exclude: [README.md]
