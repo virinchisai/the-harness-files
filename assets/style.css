@@ -1,0 +1,48 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3e8;color:#202923;font:17px/1.55 Arial,sans-serif}
+main,header,footer{max-width:1140px;margin:auto;padding:0 5%}
+header{display:flex;align-items:center;justify-content:space-between;min-height:76px;border-bottom:1px solid #94998b;gap:12px}
+.brand{font:22px Georgia,serif;color:#263a31;text-decoration:none}
+small,.label,.count,#tabs button{font:bold 13px/1.5 monospace;letter-spacing:.05em}
+.hero{display:grid;grid-template-columns:1fr .78fr;gap:8%;align-items:center;padding:50px 0 42px}
+.hero h1{font:normal clamp(60px,8vw,106px)/.88 Georgia,serif;letter-spacing:-.065em;margin:12px 0 20px}
+.hero h1 i{font-weight:normal;color:#9a4024}.hero p{max-width:450px}
+.board{color:#d3dfa3;background:#24372f;border:6px solid #33473d;border-radius:12px;box-shadow:4px 5px 0 #b7b7a3;padding:20px;transform:rotate(2deg)}
+.board small{display:flex;justify-content:space-between;border-top:1px solid #617565;padding-top:12px}
+.trace-art{font:16px/2.3 monospace;display:grid;gap:10px;margin:0 0 20px}
+.trace-art div{border:1px dashed #85966e;padding:10px;display:flex;justify-content:space-between}
+.trace-art div:last-child{color:#f5c284}
+#tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:-1px}
+button{cursor:pointer;color:inherit}
+#tabs button{border:1px solid #9d9d8b;border-radius:8px 8px 0 0;background:#e6e4d6;padding:12px 17px}
+#tabs button[aria-selected=true]{background:#263a31;color:white;border-color:#263a31}
+.case{background:#fffdf4;border:1px solid #8d9586;border-top:4px solid #263a31;padding:clamp(20px,4vw,48px);box-shadow:3px 4px 0 #d6d3c2}
+.label{color:#8a422b;text-transform:uppercase}
+h2{font:normal clamp(34px,4vw,54px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:10px 0 14px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:start}
+.evidence{margin:12px 0;background:#eef0df;padding:18px;border-left:4px solid #64725b}
+.evidence b{display:block;margin-bottom:7px}
+#choices{display:grid;gap:8px}
+#choices button,.action{border:1px solid #909785;background:#fffdf5;text-align:left;padding:12px 14px;border-radius:5px;font:inherit}
+#choices button:hover,.action:hover{background:#eef0df}
+#choices button[data-result=incorrect]{border:2px solid #9b3825;background:#fff0e7;color:#722714}
+#choices button[data-result=correct]{border:2px solid #28543a;background:#e3efdd;color:#193c28}
+.result-label{display:block;font-weight:bold;font-size:14px}
+#reply{margin-top:12px;padding:14px;background:#edf0e3;min-height:60px}
+#reply:empty{background:transparent}
+#completion{margin-top:24px;padding:24px;border:2px solid #395e41;background:#eef0df}
+.post-links{display:flex;flex-wrap:wrap;gap:16px;padding:22px 0}
+.reset{margin-top:24px}
+article{max-width:74ch;margin:38px auto;font:19px/1.75 Georgia,serif}
+article h1{font-size:42px;line-height:1.15}article h2{font-size:30px;margin-top:32px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace;padding:16px;background:#24372f;color:#f3f2da;border-radius:5px}
+article table{border-collapse:collapse;font:15px/1.4 Arial;max-width:100%}
+article td,article th{border:1px solid #b9bfab;padding:7px}
+a{color:#395e41}footer{padding-top:22px;padding-bottom:36px;font-size:14px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b65827;outline-offset:3px}
+[hidden]{display:none!important}.skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;background:white;padding:10px;z-index:10}
+.lab{padding:24px;background:#eef0df;border:1px solid #9aa78f;margin:24px 0}
+.lab label{display:block;font:18px Arial;margin-bottom:8px}
+.lab select{font:16px Arial;padding:10px;max-width:100%;background:white}
+.lab button{margin-top:12px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;gap:20px;padding:26px 0}.board{max-width:440px;transform:none}.layout{grid-template-columns:1fr;gap:0}#tabs button{flex:1;padding:10px 5px;font-size:12px}.hero h1{font-size:62px}.count{font-size:11px}article h1{font-size:34px}header{flex-wrap:wrap}.trace-art{line-height:1.5}}
