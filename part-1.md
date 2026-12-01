@@ -27,7 +27,7 @@ How much of that machinery does your task need?
 - **A fixed workflow** if you can write the decision rules. Run both tests, summarize the report when it exists, and return a structured error when it doesn’t.
 - **An agent harness** when finding the next useful action requires interpreting evidence. A checkout test failure might point to pricing logic, test setup, or a missing dependency. The model chooses what to inspect from a bounded set of tools. The runtime enforces where those tools can act.
 
-Try the checkout bug twice with the same clean commit, model, settings, and prompt. Change only the workspace’s write permission. Keep three records from each run: the tool history, the diff, and the test output you get yourself. If the read-only run stops at a proposed patch, its behavior may be exactly right. And keep the two-item test. A patch that always returns zero can fool the empty-cart test. [Run the checkout experiment](#checkout-experiment)
+Before you run it, write down what you expect to see. Will the read-only run still pass the two-item test? What if you try the patch that always returns zero? Keep three records as you replay the case: the write decision, the code the tests actually ran, and both test results. [Run the checkout experiment](#checkout-experiment)
 
 ## Would your coding agent work with the Wi-Fi off?
 
@@ -49,7 +49,9 @@ Deployment changes what you ask of the harness. In **SaaS**, I’d look for per-
 
 ## The setting that didn’t make it to the model
 
-While working on NuGuard’s benchmark, I helped get Pi, OpenCode, and OpenHands running in containers. In one Pi run, I selected the maximum reasoning setting. The captured request showed a lower value. I left the maximum option out of the benchmark switch because the request couldn’t support that label. [The original NuGuard case study](https://virinchisai.github.io/the-harness-files/part-3/)
+Later, while setting up NuGuard’s benchmark, I ran into a version of the same puzzle. I’d helped get Pi, OpenCode, and OpenHands running in containers. In one Pi setup, the selector said **maximum reasoning**. The captured request showed a lower value.
+
+Which value belongs in the results table? I used the request as evidence of what we sent and left the maximum option out of the benchmark switch. The provider’s actual internal reasoning was a separate question. [The original NuGuard case study](https://virinchisai.github.io/the-harness-files/part-3/)
 
 Back at checkout, the file-write response explained the red test. Here, the provider request explained why the benchmark label would be misleading. That’s the first thing I want from an embedded harness: a way to see what it actually did.
 

@@ -1,3 +1,26 @@
-<section class="lab" aria-label="Cart experiment"><h2>Run both fixes</h2><p>This browser experiment runs JavaScript equivalents of the Python functions above. Prices are whole cents.</p>
-<label for="fix">Choose a function</label><select id="fix"><option value="bug">Original bug</option><option value="zero">Always return zero</option><option value="sum">Sum all prices</option></select>
-<pre id="function-code"></pre><button class="action" id="run-tests">Run both tests</button><pre id="test-output" role="status" aria-live="polite" aria-atomic="true">Choose a function and run the tests.</pre></section>
+<section class="lab" aria-labelledby="replay-title">
+  <h2 id="replay-title">Replay the missing edit</h2>
+  <p>Predict which tests will pass. Run “Sum all prices” with edits allowed, then repeat with the workspace set to read-only. Each replay starts from the original file. The browser simulates permissions and runs JavaScript equivalents of the Python functions.</p>
+  <label for="fix">Proposed patch</label>
+  <select id="fix">
+    <option value="sum">Sum all prices</option>
+    <option value="zero">Always return zero</option>
+    <option value="bug">No patch</option>
+  </select>
+  <label for="workspace-permission">Workspace permission</label>
+  <select id="workspace-permission">
+    <option value="editable">Edits allowed</option>
+    <option value="read-only">Read-only</option>
+  </select>
+  <h3>Proposed code</h3>
+  <pre id="function-code"></pre>
+  <button class="action" id="run-tests">Replay and run both tests</button>
+  <div id="replay-output" role="status" aria-live="polite" aria-atomic="true">
+    <pre id="test-output">Ready to replay.</pre>
+    <div id="executed-code" hidden>
+      <h3>Code the tests ran</h3>
+      <pre id="executed-function"></pre>
+    </div>
+  </div>
+  <noscript><p>Enable JavaScript to replay the case, or use the Python exercise above.</p></noscript>
+</section>

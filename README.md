@@ -14,7 +14,7 @@ An interactive engineering blog by **Virinchi Sai Athmakuri**. Inspect evidence,
 
 - Solve three cases with explicit correct/incorrect feedback.
 - Navigate cases with arrow keys, Home, and End.
-- Run an empty-cart experiment using JavaScript equivalents of the Python examples.
+- Replay the empty-cart case with edits allowed or denied, and inspect the code each test actually ran.
 - Read complete articles on separate URLs, including without JavaScript.
 - Save progress locally in the browser, then reset it with **Reset my progress**.
 

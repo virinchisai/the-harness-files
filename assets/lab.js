@@ -14,13 +14,25 @@ const code = {
   sum: 'function total(prices) {\n  return prices.reduce((subtotal, price) => subtotal + price, 0);\n}'
 };
 const select = document.getElementById('fix');
+const permission = document.getElementById('workspace-permission');
 const output = document.getElementById('test-output');
+const executedCode = document.getElementById('executed-code');
 function showCode() {
   document.getElementById('function-code').textContent = code[select.value];
-  output.textContent = 'Ready. Run both tests for this function.';
+  output.textContent = 'Ready to replay.';
+  executedCode.hidden = true;
 }
 select.onchange = showCode;
+permission.onchange = showCode;
 document.getElementById('run-tests').onclick = () => {
+  const requested = select.value;
+  const readOnly = permission.value === 'read-only';
+  const applied = requested !== 'bug' && !readOnly;
+  const executed = applied ? requested : 'bug';
+  let decision = 'No write requested. Tests ran against the original file.';
+  if (applied) decision = 'Write applied. Tests ran against the proposed patch.';
+  else if (requested !== 'bug') decision = 'Write denied: read-only workspace. Tests ran against the original file.';
+
   let passed = 0;
   const tests = [
     {name: 'Empty cart', prices: [], expected: 0},
@@ -28,7 +40,7 @@ document.getElementById('run-tests').onclick = () => {
   ];
   const results = tests.map(test => {
     try {
-      const actual = functions[select.value](test.prices);
+      const actual = functions[executed](test.prices);
       const ok = actual === test.expected;
       if (ok) passed++;
       return (ok ? 'PASS' : 'FAIL') + ' · ' + test.name + '\nExpected ' + test.expected + ', received ' + actual;
@@ -36,6 +48,8 @@ document.getElementById('run-tests').onclick = () => {
       return 'FAIL · ' + test.name + '\n' + error.message;
     }
   });
-  output.textContent = results.join('\n\n') + '\n\n' + passed + ' / 2 tests passed';
+  document.getElementById('executed-function').textContent = code[executed];
+  executedCode.hidden = false;
+  output.textContent = [decision, ...results, passed + ' / 2 tests passed'].join('\n\n');
 };
 showCode();
