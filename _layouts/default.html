@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title | escape }} · The Harness Files</title>
+<meta name="description" content="{{ page.description | default: site.description | escape }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ page.description | default: site.description | escape }}">
+<meta property="og:type" content="article"><meta property="og:url" content="{{ page.url | absolute_url }}">
+<meta property="og:image" content="{{ '/assets/preview.svg' | absolute_url }}">
+<meta name="twitter:card" content="summary"><link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="{{ '/' | relative_url }}">▦ The Harness Files</a><span id="count" class="count">{% if page.part %}Part {{ page.part }} of 3{% endif %}</span></header>
+<main id="main">{% if page.part %}<article>{{ content }}</article>{% else %}{{ content }}{% endif %}
+<nav class="post-links" aria-label="Read the series">
+<a href="{{ '/part-1/' | relative_url }}">Part 1 · Introduction</a>
+<a href="{{ '/part-2/' | relative_url }}">Part 2 · Literature review</a>
+<a href="{{ '/part-3/' | relative_url }}">Part 3 · NuGuard case study</a>
+</nav></main>
+<footer>Virinchi Sai Athmakuri · <a href="https://github.com/virinchisai">GitHub</a> · <a href="https://www.linkedin.com/in/virinchisaiathmakuri/">LinkedIn and contact</a> · <a href="https://github.com/virinchisai/the-harness-files">Source</a></footer>
+{% if page.part == 1 %}<script src="{{ '/assets/lab.js' | relative_url }}"></script>{% endif %}
+{% unless page.part %}<script src="{{ '/assets/cases.js' | relative_url }}"></script>{% endunless %}
+</body></html>
