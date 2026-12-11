@@ -9,7 +9,7 @@ const cases = [
     answer: 1,
     notes: [
       'Both explanations already identify the bug. Check what happened when each agent tried to apply the fix.',
-      'A’s write succeeded. B’s workspace was read-only. The harness enforced the permission, so B’s correct diagnosis never became a patch.',
+      'A’s write succeeded. B’s workspace was read-only. The workspace denied the write, so B’s correct diagnosis never became a patch.',
       'Timing could explain a timeout. Here the tests completed in both runs. Inspect the step that could have changed the repository.'
     ],
     trace: 'Illustrative trace · hypothetical case\n\nA  file.write(cart.py)  → applied\nB  file.write(cart.py)  → denied: read-only workspace\n\nBoth agents proposed the same edit.'
@@ -30,7 +30,7 @@ const cases = [
     trace: 'Illustrative diff · hypothetical parser\n\n- process(line)\n+ if line.strip():\n+     process(line)\n\nA quoted field should preserve its paragraph separator.'
   },
   {
-    tab: 'The hidden setting', kind: 'NuGuard case study · Recorded results',
+    tab: 'The hidden setting', kind: 'NuGuard case study · Author-reported results',
     title: 'Can you call the winner?',
     lead: 'Six FinBot runs, one target, two DeepSeek reasoning settings through Pi. The labels are hidden. Each number counts claims reported by the agent.',
     evidence: 'Setting A: 8 · 10 · 9 claims. Setting B: 8 · 9 · 9 claims.',
@@ -103,8 +103,16 @@ function choose(index) {
     by('next').textContent = current < 2 ? 'Open next case' : (done.length === 3 ? 'View your summary' : 'Open an unsolved case');
   }
 }
-function show(i) {
+function show(i, updateUrl = true) {
   current = i;
+  if (updateUrl && location.hash !== '#case-' + (i + 1)) {
+    history.pushState(null, '', '#case-' + (i + 1));
+  }
+  const read = by('read-case');
+  if (read) {
+    read.href = 'part-' + (i + 1) + '/';
+    read.textContent = 'Read the full story · Part ' + (i + 1);
+  }
   const c = cases[i];
   [...nav.children].forEach((button, n) => {
     button.setAttribute('aria-selected', String(n === i));
@@ -155,4 +163,10 @@ by('reset').onclick = () => {
   by('reply').textContent = 'Progress reset. All three cases are ready to play.';
   nav.children[0].focus();
 };
-show(0);
+function caseFromUrl() {
+  const match = /^#case-([1-3])$/.exec(location.hash);
+  return match ? Number(match[1]) - 1 : 0;
+}
+window.addEventListener('hashchange', () => show(caseFromUrl(), false));
+window.addEventListener('popstate', () => show(caseFromUrl(), false));
+show(caseFromUrl(), false);

@@ -46,3 +46,6 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b65
 .lab select{font:16px Arial;padding:10px;max-width:100%;background:white}
 .lab button{margin-top:12px}
 @media(max-width:700px){.hero{grid-template-columns:1fr;gap:20px;padding:26px 0}.board{max-width:440px;transform:none}.layout{grid-template-columns:1fr;gap:0}#tabs button{flex:1;padding:10px 5px;font-size:12px}.hero h1{font-size:62px}.count{font-size:11px}article h1{font-size:34px}header{flex-wrap:wrap}.trace-art{line-height:1.5}}
+
+
+article img{display:block;width:100%;height:auto;border:1px solid #9d9d8b;border-radius:8px;margin:24px 0}.story-link a{display:inline-block;padding:12px 18px;background:#263a31;color:white;border-radius:5px;text-decoration:none}.case-caption{font-size:14px;color:#57604f}

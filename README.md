@@ -6,9 +6,9 @@ An interactive engineering blog by **Virinchi Sai Athmakuri**. Inspect evidence,
 
 | Post | Read online | Source |
 | --- | --- | --- |
-| What an Agent Harness Actually Does | [Part 1](https://virinchisai.github.io/the-harness-files/part-1/) | [Markdown](part-1.md) |
-| Who Chooses the Next Step? | [Part 2](https://virinchisai.github.io/the-harness-files/part-2/) | [Markdown](part-2.md) |
-| The Reasoning Setting I Left Out of a NuGuard Benchmark | [Part 3](https://virinchisai.github.io/the-harness-files/part-3/) | [Markdown](part-3.md) |
+| The AI Found the Bug. Why Was the Code Still Broken? | [Part 1](https://virinchisai.github.io/the-harness-files/part-1/) | [Markdown](part-1.md) |
+| The Test Passed. Would You Merge the Patch? | [Part 2](https://virinchisai.github.io/the-harness-files/part-2/) | [Markdown](part-2.md) |
+| The Reasoning Setting I Could Not Trust at Face Value | [Part 3](https://virinchisai.github.io/the-harness-files/part-3/) | [Markdown](part-3.md) |
 
 ## What readers can do
 
@@ -33,3 +33,10 @@ Reader percentages require an aggregate data source. This version stores complet
 ## Author
 
 [GitHub](https://github.com/virinchisai) · [LinkedIn and contact](https://www.linkedin.com/in/virinchisaiathmakuri/)
+
+
+## Medium companion
+
+The expanded articles and interactive cases share the same three-part sequence. Link directly to `/#case-1`, `/#case-2`, and `/#case-3`. Each case links back to its full article. Screenshot assets in `assets/case-1.jpg` through `case-3.jpg` are captures of the original live interface taken December 10, 2026. They illustrate the puzzle before the answer is revealed.
+
+Medium readers can follow linked screenshots to the interactive site. Screenshots are static images; quiz controls and the cart lab run on GitHub Pages. No Medium publication URLs have been created.

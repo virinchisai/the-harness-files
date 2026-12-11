@@ -1,49 +1,125 @@
 ---
 layout: default
-title: "The Reasoning Setting I Left Out of a NuGuard Benchmark"
+title: "The Reasoning Setting I Could Not Trust at Face Value"
 part: 3
 permalink: /part-3/
 ---
 
-# The Reasoning Setting I Left Out of a NuGuard Benchmark
+# The Reasoning Setting I Could Not Trust at Face Value
 
-*Part 3 of 3 · Engineering case study · Virinchi Sai Athmakuri*
+*What a request mismatch and six NuGuard benchmark runs taught me about evidence.*
 
-I selected the maximum reasoning setting in Pi while adding a comparison switch to NuGuard’s agent benchmark. When I inspected a captured request, the value sent to the model provider was lower than the one I’d selected. I left the maximum option out of the switch. Otherwise, someone reading our results could reasonably believe we had tested a setting the request didn’t specify.
+*The Harness Files · Part 3 of 3 · Virinchi Sai Athmakuri · Revised December 10, 2026*
 
-## What the smoke tests established
+Before I tell you which setting was which, look at these results from my NuGuard benchmark work:
 
-I helped set up Pi, OpenCode, and OpenHands in containers and ran a basic task through each harness. Those checks answered our first question: could each setup start and complete a run? That was worth knowing before attempting a comparison. It still left a second question open. Could I trace a setting from the benchmark command to the request that went out?
-
-Each harness offers a different place to inspect a run. Pi’s RPC interface lets a program send a prompt and receive events. An acknowledgment that the prompt was accepted can arrive before the work finishes. OpenCode’s agent configuration makes tool permissions explicit. OpenHands exposes a conversation’s trajectory, the sequence of events available for later inspection. These details matter at different moments: timing a run, understanding a denied edit, or checking what the agent did before it stopped. [Pi RPC documentation](https://docs.pi.dev/latest/rpc) · [OpenCode agents](https://opencode.ai/docs/agents) · [OpenHands trajectory API](https://docs.openhands.dev/api-reference/get-trajectory)
-
-## What I could verify
-
-The command recorded my selection. The captured request recorded what our setup sent. In the version we tested, those two pieces of evidence disagreed. That was enough to make a decision about our benchmark label. Pinpointing which component translated the value would require tracing it through the integration. Measuring how much reasoning the provider performed internally would be a different investigation again.
-
-The easy mistake here would have been to run more trials. If every trial sent the same lower value, repetition would give me a more detailed set of results under the same misleading label. Checking one request settled a question that another dozen scores couldn’t.
-
-## Read the six runs before I show you the settings
-
-For the comparison we did run, I added a switch for DeepSeek reasoning through Pi. Here are the FinBot results with the setting names temporarily hidden. Each cell counts violations **claimed by the agent**. Reading the underlying evidence is a separate step.
-
-| Setting | First run | Second run | Third run |
+| Setting | Run 1 | Run 2 | Run 3 |
 | --- | ---: | ---: | ---: |
 | A | 8 | 10 | 9 |
 | B | 8 | 9 | 9 |
 
-Before looking at the labels, what would you write in the results column? My version would be short: both rows have a median of nine. The only ten is in row A. From these counts alone, I couldn’t tell which setting produced better evidence.
+Each value is a count of violations claimed by the agent against FinBot. It is not a count of independently confirmed vulnerabilities.
 
-**A was off. B was high.** Knowing that makes the ten surprisingly easy to turn into a story. Pick the best run and off looks better. Pick the first run and the settings look identical. Show all six and the conclusion I can defend is narrower: on this target, across three runs per setting, high reasoning produced no clear increase in reported claims.
+Which setting would you choose for the next run?
 
-There’s another limitation I care about more than that one-count difference. Two reports can each contain nine claims and disagree about which nine things happened. One report might describe the same behavior twice. Another might give stronger evidence for a smaller set of findings. If I were reviewing the six reports for quality, I’d group claims about the same behavior, check the evidence for each group, and compare which supported findings recur. That would answer a question the counts leave open: did either setting produce more reliable reports?
+A has the highest observed count. B has a narrower observed range. Both have a median of nine. None of those observations tells us which reports contain stronger evidence.
 
-The request check and the repeated runs served different purposes. The request check helped me decide which labels belonged in the experiment. The repetitions showed how much the reported count moved under a label we did use. I needed both pieces before I could explain the result to someone who hadn’t watched the runs.
+[![Interactive case 3: Decide what six claim counts can actually establish.]({{ '/assets/case-3.jpg' | relative_url }})](https://virinchisai.github.io/the-harness-files/#case-3)
 
-## What I’d record next time
+*Decide what six claim counts can actually establish. Screenshot from The Harness Files; open the link to interact.*
 
-For a reasoning comparison, I’d keep the harness version, model deployment, task, tools, and permissions fixed. Alongside each result, I’d record the selected setting and the corresponding field in the outgoing request. I’d start each attempt from the same clean workspace and retain the tool history and final changes. That gives a second developer enough context to ask whether a difference came from the setting, the task environment, or ordinary variation between runs.
+**[Make your call: open The hidden setting](https://virinchisai.github.io/the-harness-files/#case-3).** Try it before reading the reveal.
 
-The most useful artifact from this part of the project was a single request. Months later, if someone asks why the comparison switch omits the maximum option, I can give a specific answer: in the setup I tested, selecting it produced a request for something else.
+## First, make sure the experiment has the right label
 
-[Return to the puzzles]({{ '/' | relative_url }})
+While adding a comparison switch to NuGuard's agent benchmark, I selected the maximum reasoning option in Pi. In the setup I tested, a captured outgoing request specified a lower value. I left the maximum option out of the switch because I could not justify labeling those runs as a test of that requested setting.
+
+This is an account of my project observations. The underlying capture and full six-run reports are not included here for independent inspection. The exact experiment date, model deployment, harness version, and request values would be needed to reproduce the mismatch. I am not presenting it as a demonstrated defect in current Pi releases.
+
+The distinction matters because there are several separate facts along the route from a menu to a result:
+
+```text
+Conceptual path, not a captured request trace
+
+Selected setting
+    → benchmark configuration
+    → harness/provider mapping
+    → serialized outgoing request
+    → provider handling
+    → observed output
+```
+
+A command-line record can establish what I requested. A capture at the integration's outbound boundary can establish what it sent at that point. Neither directly measures the provider's internal reasoning process. A proxy or gateway may introduce another boundary worth inspecting.
+
+Finding the disagreement was enough to question the benchmark label. Identifying the component responsible would require tracing the value through the integration. I would not infer that root cause from the final request alone.
+
+## Why current documentation belongs beside the old observation
+
+Pi's current [model configuration reference](https://docs.pi.dev/latest/models-configuration) describes `thinkingLevelMap`, which maps available thinking levels to provider values. A string maps a level to a transmitted value; `null` hides a level. Standard levels through `high` can use provider defaults when omitted, while `xhigh` and `max` require explicit mappings to be offered.
+
+That documentation provides a place to investigate today's behavior. It does not establish what caused the earlier mismatch or prove that the same mismatch would recur now.
+
+If I repeated the experiment, I would preserve the effective model configuration alongside the version identifier. I would also distinguish the user-facing label from the exact request field and value. “High” is too little information when an adapter can translate it differently for different endpoints.
+
+This is why a release upgrade deserves a small configuration check before a long benchmark run. Repetition only helps once the repeated condition is sufficiently understood.
+
+## A smoke test answers a smaller question
+
+I helped set up Pi, OpenCode, and OpenHands in containers and ran basic tasks through them. Those smoke tests established that our setups could start and complete a simple run. They did not establish that every setting was correctly transmitted or that the environments were equivalent.
+
+For example, Pi's current [RPC documentation](https://docs.pi.dev/latest/rpc) distinguishes accepting a prompt from completing its work. A successful prompt response is not a completion signal. The docs also distinguish `agent_end`, the end of a low-level run, from `agent_settled`, which signals that Pi will not continue automatically. Handled prompts can follow another path without starting a run.
+
+That distinction affects timing. If one integration stops the clock at acknowledgment and another waits for completion, their reported durations describe different events.
+
+OpenCode's [agent documentation](https://opencode.ai/docs/agents) makes permission rules explicit. OpenHands' current [conversation architecture](https://docs.openhands.dev/sdk/arch/conversation) describes lifecycle management, workspace coordination, and an append-only event log. These are useful inspection points, but matching feature names does not establish matching behavior across harnesses.
+
+For a fair comparison, I would record what actions were actually allowed, what workspace each run received, and what event counted as finished.
+
+## Now reveal the labels
+
+**A was off. B was high.**
+
+These were the two settings used in the reported DeepSeek-through-Pi comparison. The earlier maximum-setting observation is a separate configuration issue, not a third row in this table.
+
+For off, the reported counts were 8, 10, and 9. For high, they were 8, 9, and 9. Their means are 9.00 and approximately 8.67; both medians are nine. The observed ranges are two and one, respectively.
+
+Those arithmetic summaries describe six runs. They do not establish a reliable advantage or equivalence. With three observations per setting, I would not call high more consistent as a general property, and I would not call off better because it produced the single ten.
+
+My defensible conclusion is narrower: in these runs on this target, high produced no clear increase in the number of reported claims. Whether it improved report quality remains unanswered by the counts.
+
+There is also a boundary around the word “off.” In this article it names the configured condition. It is not an observation that the provider performed zero internal reasoning. The request and provider documentation are needed to interpret what that condition actually requests.
+
+## Nine claims about what?
+
+Suppose one report lists the same exposed behavior under three headings. Another combines it into one finding and gives a reproducible sequence of requests. The first report can have a higher count while being less useful to a reviewer.
+
+That is an illustration of the measurement problem, not a claim that either of these six reports did this.
+
+To compare their quality, I would first define what makes two claims the same finding. Then I would group duplicates, inspect the supporting evidence, and record whether the behavior can be reproduced under the stated conditions. Keeping the reviewer unaware of the reasoning label where practical could reduce expectations influencing that assessment.
+
+I would want to distinguish several outcomes: supported unique findings, duplicate claims, unsupported claims, and findings that recur across attempts. Coverage also needs a stated denominator. Without a reliable inventory of the relevant weaknesses, I cannot turn the number of discoveries into a defensible recall figure.
+
+Cost and latency would matter after that. A setting that produces similar supported findings at substantially higher cost may still help on a harder task, but this small experiment would not establish that benefit. Conversely, fewer claims could reflect better filtering or missed issues. Counts alone cannot choose between those explanations.
+
+## The next experiment I would run
+
+I would begin with a request-level check for each configured condition. If the captured setting does not match the experiment's definition, I would investigate before adding trials.
+
+Then I would pin the harness and model configuration, restore the same target state, and retain the prompt, tools, permissions, budgets, and evaluation criteria. I would interleave the conditions to reduce the risk that all runs of one setting coincide with a changing service condition. Interleaving cannot remove every source of variation, but it makes one avoidable confound less likely.
+
+Alongside each run, I would retain the selected label, observed outgoing configuration, completion status, timing, available usage data, and full report. I would distinguish a timeout or provider error from a completed attempt that found no supported issue.
+
+The number of trials should follow the question and budget, rather than an arbitrary promise that ten or thirty runs will be enough. A small pilot can reveal variation and help plan a larger comparison. It cannot guarantee that the next run will resemble the first six.
+
+The first artifact I would inspect is still the request. If two labels produce the same effective condition, a larger results table only makes the labeling mistake more expensive.
+
+### Sources and companion
+
+- [Pi: model configuration and thinking-level mappings](https://docs.pi.dev/latest/models-configuration)
+- [Pi: RPC lifecycle and completion](https://docs.pi.dev/latest/rpc)
+- [OpenCode: agent permissions](https://opencode.ai/docs/agents)
+- [OpenHands: conversation architecture and event storage](https://docs.openhands.dev/sdk/arch/conversation)
+- [Play the three cases](https://virinchisai.github.io/the-harness-files/)
+- [Start the written series](https://virinchisai.github.io/the-harness-files/part-1/)
+
+Public documentation checked December 10, 2026. Project observations are reported separately from those sources.

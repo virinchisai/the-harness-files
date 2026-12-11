@@ -1,50 +1,126 @@
 ---
 layout: default
-title: "Who Chooses the Next Step? A Short Review of Coding-Agent Research"
+title: "The Test Passed. Would You Merge the Patch?"
 part: 2
 permalink: /part-2/
 ---
 
-# Who Chooses the Next Step? A Short Review of Coding-Agent Research
+# The Test Passed. Would You Merge the Patch?
 
-*Part 2 of 3 · Literature review · Virinchi Sai Athmakuri*
+*What coding-agent research taught me to ask before trusting a benchmark score.*
 
-Picture a pull request with a one-line change: a parser now skips blank lines. The regression test is green. Would you merge it?
+*The Harness Files · Part 2 of 3 · Virinchi Sai Athmakuri · Revised December 10, 2026*
 
-I’d try one more input first: a document with a blank line *inside* a quoted field. If the format treats that newline as data, the patch has quietly changed someone’s document. Now suppose a coding agent wrote the patch. I have three more questions. What did the issue tell the agent? How did it find this line? Who decided that passing the test was enough?
+A pull request changes one line in a parser. Blank lines were causing trouble, so the patch removes them before parsing begins. The regression test passes.
 
-That hypothetical pull request is how I read four papers on coding agents. SWE-bench defines the task. SWE-agent and Agentless make different choices about who directs the repair. SWE-Bench+ examines the evidence used to accept a solution. Following one patch across those questions helps me understand what each paper contributes.
+Would you merge it?
 
-## What counts as a solved issue?
+I would first try a blank line inside a quoted field. If the format treats that newline as data, the patch has silently rewritten the document.
 
-I’d start with the benchmark underneath both papers. The original SWE-bench contains 2,294 tasks drawn from GitHub issues and their corresponding pull requests across 12 Python repositories. A task pairs an issue description with the codebase where it arose. The system produces a patch that can be evaluated against tests. That setup asks more of a model than completing an isolated function: it has to find where the reported behavior lives in an unfamiliar project. [SWE-bench, ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html)
+This is a hypothetical review exercise, not a defect attributed to a particular paper. It gives me a concrete way to read research on coding agents. What information did the system receive? How did it find the relevant code? Who chose the next step? What convinced the evaluator that the patch was correct?
 
-Why care about the starting repository? Consider an issue that says a parser mishandles blank lines. Someone who knows the project may go straight to the input reader. An agent might begin in the formatter because both modules mention blank lines. If two systems eventually produce the same patch but one spends most of its budget finding the file, their scores conceal an important design difference. That is where the next two papers enter the picture.
+[![Interactive case 2: Choose the test that challenges the apparently successful patch.]({{ '/assets/case-2.jpg' | relative_url }})](https://virinchisai.github.io/the-harness-files/#case-2)
 
-## SWE-agent gives the model an interface built for the job
+*Choose the test that challenges the apparently successful patch. Screenshot from The Harness Files; open the link to interact.*
 
-The SWE-agent authors designed an *agent-computer interface* for navigating repositories, editing files, and running programs. To a developer, opening a file and moving to a particular line feels like one small action. For a model, the available commands and the text each command returns determine how much work that same action takes. The paper treats those details as engineering choices worth evaluating. The authors report resolving 12.5% of SWE-bench tasks on the first attempt with their system. [SWE-agent, NeurIPS 2024](https://proceedings.nips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html)
+**[Make your call: open The green test](https://virinchisai.github.io/the-harness-files/#case-2).** The explanation below stands on its own.
 
-What I take from that study is a debugging question. If an agent repeatedly opens the wrong file, what did its search tool show it? A list of plausible filenames and a few matching source lines give the model different grounds for choosing its next action. I’d want to see that output before attributing the mistake to the model.
+## Write the counterexample before reading the score
 
-## Agentless fixes the order of the work
+Imagine a CSV-like format that permits newlines inside quoted values:
 
-Agentless approaches repository repair by prescribing three stages: locate the relevant code, generate a repair, and validate candidate patches. The model still has substantive work to do within those stages. The surrounding program decides what kind of work comes next. The authors report 96 correct fixes on the 300-task SWE-bench Lite benchmark. [Agentless paper](https://arxiv.org/abs/2407.01489)
+```text
+id,note
+1,"first paragraph
 
-That structure suggests a different way to investigate a failed repair. Did the relevant function survive the localization stage? If it did, did any candidate patch fix it? If a good patch existed, did validation select it? Following a candidate through those stages gives me more to work with than the final pass or fail.
+second paragraph"
+```
 
-## What if the test accepts the wrong patch?
+A preprocessing step that deletes every blank line can make a troublesome input easier to parse while also destroying the empty line separating the paragraphs.
 
-SWE-Bench+ examines a different part of the experiment: the tasks and their tests. Its authors identify cases where an issue or its discussion reveals parts of the solution, and cases where weak tests can accept an incomplete or incorrect patch. These are distinct problems. In the first, information available at the start changes how hard the task is. In the second, the check at the end may miss the defect. [SWE-Bench+, authors’ paper](https://arxiv.org/abs/2410.06992)
+For this example, the property I want is specific: the parsed note should preserve `first paragraph\n\nsecond paragraph`. A useful regression test needs to compare the resulting value, not merely check that parsing completed without an exception.
 
-Return to the quoted field from the opening. If the issue discussion already points to the relevant function, I’d be cautious about crediting the system with finding it independently. If the tests never include quoted text, even a passing patch leaves my original merge question open. To settle it, I’d add an input with two paragraphs inside one quoted field and check that both paragraphs survive parsing with their separator intact.
+That distinction changes how I interpret a passing test. “The program did not crash” and “the program preserved the document” are different claims. An evaluator can be perfectly consistent at checking the first while missing the second.
 
-Reading these studies together changes what I’d ask an author to publish alongside a score. I’d want one issue as the agent actually saw it, the tools it could call, its proposed diff, and the tests that accepted or rejected it. A worked example can reveal whether a claimed improvement concerns finding code, producing an edit, or validating behavior. An aggregate score can then tell me how often the whole system succeeded under those conditions.
+Four foundational papers help separate the parts of this problem.
 
-## What the results support
+## SWE-bench defines the task
 
-I wouldn’t rank the systems using the two numbers above. One comes from SWE-bench and the other from its Lite subset. Those headline figures also describe whole systems, so the difference cannot isolate the effect of letting the model choose its next action.
+The original [SWE-bench paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html), published at ICLR 2024, introduced 2,294 tasks from GitHub issues and corresponding pull requests across 12 Python repositories. A system receives an issue and a codebase, then produces a patch that can be evaluated against tests.
 
-For a team designing a harness, the useful comparison is narrower. SWE-agent gives me a reason to inspect how tools present information. Agentless gives me a reason to try a prescribed workflow when the task already has a predictable sequence. To choose between those approaches for my own repository, I’d run them on the same issues with the same model and budget, then inspect where each stopped making progress. The papers give me two designs worth testing and a concrete question to ask of each.
+For my parser example, that means the challenge starts before editing. An issue might mention “blank lines” without naming the input reader. The agent must locate the behavior in an unfamiliar project, understand the surrounding code, and make a change that survives evaluation.
 
-[Next case · The hidden setting]({{ '/part-3/' | relative_url }})
+I read the final score as a result of that whole path. If the agent searches the wrong directory for half its budget, that affects its chance of success even if it would recognize the correct patch immediately when shown the right function.
+
+The practical implication is to retain intermediate evidence. A failed repair can begin as a search problem, become an editing problem, or emerge only during validation. The same final label can describe all three.
+
+## SWE-agent makes the interface part of the experiment
+
+The [SWE-agent paper](https://proceedings.nips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html), published at NeurIPS 2024, studies an agent-computer interface designed for repository navigation, editing, and execution. It reports a 12.5% pass@1 result on SWE-bench. That is a historical result from the paper, not a claim about today's best system.
+
+What interests me is the decision to treat tool design as an experimental variable. A search response containing filenames alone gives an agent less local context than one containing matching lines. A failed edit that clearly identifies a syntax error can support a different next step from a generic failure message.
+
+For the parser patch, I would inspect what the agent actually saw. Did the search result include quoted-field handling? Did a truncated response omit the relevant branch? Did the edit tool explain why an earlier attempt failed?
+
+These are questions to investigate, not conclusions established by one unsuccessful run. They keep me from attributing every failure to the model when the interaction may have concealed useful evidence.
+
+## Agentless fixes the sequence of work
+
+[Agentless](https://arxiv.org/abs/2407.01489v2) prescribes three phases: localization, repair, and patch validation. The model performs work inside that structure rather than deciding the entire sequence of future actions. The cited 2024 paper reports 96 correct fixes, or 32%, on the 300-task SWE-bench Lite set.
+
+A prescribed workflow creates useful places to inspect a failure. Did localization retain the parser function? Did repair generate any candidate that preserved quoted newlines? Did validation select that candidate, or favor one that passed an insufficient test?
+
+It also suggests a tradeoff I would test in my own project. A fixed sequence can make failures easier to reproduce and diagnose. A more flexible agent can potentially revisit an earlier assumption when execution reveals something unexpected. Neither benefit establishes which approach wins for a particular repository.
+
+To compare them, I would hold the issue set, model, allowed information, and budget as constant as the implementations permit. I would document the remaining differences. Comparing 12.5% on the original benchmark with 32% on Lite cannot isolate the effect of workflow design.
+
+## SWE-Bench+ asks whether acceptance is justified
+
+[SWE-Bench+](https://arxiv.org/abs/2410.06992v2) examines benchmark quality, including solution information in issue reports or comments and tests that may accept questionable patches. Its analysis concerns particular evaluated outputs and task conditions. It should not be rewritten as a universal error rate for coding agents.
+
+The two concerns operate at opposite ends of the experiment. Information that reveals the fix can simplify the task before the agent starts. An inadequate test can accept a bad change after the agent finishes.
+
+In the parser example, a discussion that names the exact faulty function changes the localization challenge. A test suite without quoted multiline fields changes what acceptance means. A high score alone does not tell me whether either condition occurred.
+
+I would distinguish both from training contamination: a model may have encountered the issue or solution during training even when the evaluation prompt does not reveal it. The remedies differ. Cleaning the issue text does not erase training exposure, and stronger tests do not necessarily restore an unseen task.
+
+## What changed in 2026
+
+The newer developments make this question more urgent, but they do not erase the value of the original papers.
+
+On February 23, 2026, [OpenAI explained why it stopped reporting SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/), citing test problems and evidence of contamination. Its audit found flawed tests in at least 59.4% of an examined subset of frequently failed tasks. The subset represented 27.6% of the benchmark. That finding must not be described as 59.4% of all Verified tasks.
+
+This adds the opposite failure to my opening puzzle. Weak tests can accept a wrong patch, but overly narrow tests can reject a functionally correct alternative. A benchmark can make both kinds of mistake.
+
+On September 22, 2026, Scale announced [SWE-Bench Pro V2](https://labs.scale.com/leaderboard/swe_bench_pro_public_v2). Its release describes a 642-task public split across 11 repositories, removal of 89 invalid tasks, and corrected instructions for 69 tasks. It also describes restricted agent-phase networking and re-grading saved patches in pristine environments.
+
+Those changes connect directly to the harness question. Network access can change which information an agent obtains. A dirty workspace can change what a test exercises. Reapplying the saved patch in a fresh environment checks whether the delivered artifact carries the apparent success with it. The release also documents residual limitations; a newer benchmark is not automatically an infallible judge.
+
+## What I would ask to see beside the number
+
+For a result I wanted to reproduce, I would start with five records:
+
+1. The exact benchmark split and version, issue text, and repository revision.
+2. The model identifier, harness version, budget, tools, and network policy.
+3. The trajectory showing observations, attempted actions, and tool outcomes.
+4. The final patch, including any generated tests.
+5. Evaluation results from a clean environment, with the grading tests identified separately from tests the agent wrote.
+
+Generated tests can be valuable. They can also repeat the same mistaken interpretation that produced the patch. I would use them as additional evidence while retaining independent checks of the requirement.
+
+For the parser, the most useful next artifact is still small: a test that preserves the blank line inside the quoted field. I would check that it passes on a known-correct implementation and fails on the destructive preprocessing change. This checks whether the test can distinguish the behavior I care about.
+
+If it cannot, running the same evaluator a thousand more times will not repair that blind spot.
+
+**Next: [The NuGuard reasoning-setting case study](https://virinchisai.github.io/the-harness-files/part-3/).** Before interpreting six runs, I had to ask whether the selected setting matched the request our integration sent.
+
+### Reading list
+
+- [SWE-bench, ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html)
+- [SWE-agent, NeurIPS 2024](https://proceedings.nips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html)
+- [Agentless, arXiv version 2](https://arxiv.org/abs/2407.01489v2)
+- [SWE-Bench+, arXiv version 2](https://arxiv.org/abs/2410.06992v2)
+- [OpenAI's SWE-bench Verified analysis, February 2026](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)
+- [Scale's SWE-Bench Pro V2 release, September 2026](https://labs.scale.com/leaderboard/swe_bench_pro_public_v2)
+
+Sources checked December 10, 2026.
