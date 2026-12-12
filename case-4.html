@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who got the refund tool? · The Harness Files</title>
+<meta name="description" content="Compare two AI inventories. Spot a reassigned tool, review the release and see how a 98% match can hide a critical change.">
+<meta property="og:title" content="Case 04 · Who got the refund tool?">
+<meta property="og:description" content="Four components. Three registrations. One change to catch before release.">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 5vw 48px;max-width:1100px;color:#20382e;background:#f6f3e8;font:17px/1.55 system-ui,sans-serif}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,footer{padding:20px 0;border-bottom:1px solid #9fa899}footer{border-top:1px solid #9fa899;border-bottom:0;margin-top:34px;font-size:15px}
+a{color:inherit;text-underline-offset:4px}header a{font:22px Georgia;text-decoration:none}
+small,legend,.tag{font:bold 13px/1.5 monospace;letter-spacing:.07em;text-transform:uppercase}
+h1,h2{font:normal clamp(38px,6vw,70px)/1.04 Georgia;letter-spacing:-.045em;margin:14px 0}i{color:#944022}h2{font-size:32px}p{max-width:72ch;margin:12px 0 20px}
+main{margin-top:36px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{padding:20px;border-radius:14px;background:#213a31;color:#fffbee}section small{color:#daeb9d}svg{display:block;width:100%;font:15px system-ui;fill:#fffbee}path{fill:none;stroke:#b8cf9d;stroke-width:2.5}rect{fill:#304e42;stroke:#87a18d}text{text-anchor:middle}
+button{width:100%;text-align:left;cursor:pointer;background:transparent;border:1px solid #839083;color:inherit;padding:13px;border-radius:8px;font:inherit;margin:4px 0}
+button:hover,button:focus-visible{background:#e5ead5}button[aria-pressed=true]{background:#d6e8cc;border-color:#285833}button[aria-pressed=true].miss{background:#f6dfcc;border-color:#a84625}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #c65522;outline-offset:3px}
+fieldset{margin:0;padding:0;border:0}legend{margin:12px 0}#feedback{margin-top:12px;font-weight:600}
+.lab{background:#e4eadb;color:#20382e;margin-top:22px}.lab strong{font:normal 44px Georgia;letter-spacing:-.04em}input{accent-color:#265d45;width:100%;margin:20px 0}.lab p{margin:8px 0}.lab small{color:#34523e}
+details{margin-top:20px}summary{cursor:pointer;font-weight:600}.key{color:#944022}#reset{width:auto;font:14px system-ui}
+@media(max-width:700px){.grid{grid-template-columns:1fr;gap:10px}section{padding:14px}main{margin-top:20px}header a{font-size:18px}}
+</style></head><body>
+<header><a href="./">▦ The Harness Files</a><small>Field notes / Case 04</small></header>
+<main><small class="key">Release review · Fictional shop</small>
+<h1>Who got the <i>refund tool?</i></h1>
+<p>Support should look up orders. Only Billing should receive the tool that issues refunds. Two AI inventories list the same four components. Each line shows a tool an agent can request. Find the change.</p>
+<div class="grid" id="reports"></div>
+<noscript>In both reports, Support and Billing can request order lookup. Report A lists the refund tool under Billing. Report B lists it under Support. Enable JavaScript to play.</noscript>
+<h2>Would you approve the release?</h2>
+<fieldset><legend>Choose your review comment</legend>
+<button type="button">A · Approve. Both reports list the same tools and counts.</button>
+<button type="button">B · Pause. Verify the assignment and the billing service’s decision.</button>
+<button type="button">C · Escalate. Support has already issued an unauthorized refund.</button>
+</fieldset>
+<div id="feedback" role="status" aria-live="polite"></div>
+<section class="lab"><small>Experiment / Shared registrations</small>
+<div class="row"><h2>Can a high score hide it?</h2><strong id="score">50%</strong></div>
+<label for="extra">Add unchanged registrations to both reports</label>
+<input id="extra" type="range" min="0" max="100" value="0">
+<p><output id="stat" for="extra">0 added · 2 of 4 distinct registrations shared</output></p>
+<p id="verdict">The two lookup connections match. The refund connections differ.</p></section>
+<details><summary>Why are there four distinct registrations?</summary><p>Both agents have lookup in both reports. That’s two shared pairs. Billing with refund appears only in A, and Support with refund appears only in B. Together that makes four distinct pairs. Add 100 common pairs and the overlap reaches 102/104, or 98.1%. The refund discrepancy is still there.</p></details>
+<div class="row"><button id="reset">Reset case</button><a href="part-3/">Previous case · The hidden setting</a></div></main>
+<footer>Virinchi Sai Athmakuri <a href="./">Play the original three cases</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+function report(letter,agent){
+ const start=agent==='Support'?42:121;
+ return '<section><small>Report '+letter+' / 03 registrations</small><svg viewBox="0 0 360 160" role="img" aria-label="Both agents get order lookup. '+agent+' gets Issue refund.">'+
+ '<path d="M112 32 H234 M112 110 C170 110 176 43 234 43"/>'+
+ '<path style="stroke:#ffc080;stroke-dasharray:6 4" d="M112 '+start+' C176 '+start+' 176 121 234 121"/>'+
+ '<rect x="2" y="13" width="110" height="46" rx="8"/><rect x="2" y="92" width="110" height="46" rx="8"/>'+
+ '<rect x="234" y="13" width="124" height="46" rx="8"/><rect x="234" y="92" width="124" height="46" rx="8" style="stroke:#ffc080"/>'+
+ '<text x="57" y="41">Support</text><text x="57" y="120">Billing</text><text x="296" y="41">Look up order</text><text x="296" y="120" fill="#ffc080">Issue refund</text></svg></section>';
+}
+el('reports').innerHTML=report('A','Billing')+report('B','Support');
+const answers=[...document.querySelectorAll('fieldset button')];
+const notes=['Incorrect. Count the connections by owner. Follow the dashed refund line in each report and try again.','Correct. Report B assigns the refund tool to Support instead of Billing. Check the source revision and registration, then verify authorization and the test order balance.','Incorrect. A registration alone cannot prove that a call ran or money moved. What would you check first?'];
+function choose(i){answers.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));b.classList.toggle('miss',j!==1)});el('feedback').textContent=notes[i]||''}
+answers.forEach((b,i)=>b.onclick=()=>choose(i));
+function update(){
+ const n=Number(el('extra').value),ratio=(n+2)/(n+4);
+ el('score').textContent=Number((100*ratio).toFixed(1))+'%';
+ el('stat').textContent=n+' added · '+(n+2)+' of '+(n+4)+' distinct registrations shared';
+ el('verdict').textContent=ratio>=0.95?'A 95% approval rule would pass this comparison. The refund tool still has a different owner.':'The two lookup connections match. The refund connections differ.';
+}
+el('extra').oninput=update;
+el('reset').onclick=()=>{choose(-1);el('extra').value=0;update();answers[0].focus()};
+choose(-1);update();
+</script></body></html>
