@@ -1,3 +1,115 @@
 <section class="lab" aria-label="Cart experiment"><h2>Run both fixes</h2><p>This browser experiment runs JavaScript equivalents of the Python functions above. Prices are whole cents.</p>
 <label for="fix">Choose a function</label><select id="fix"><option value="bug">Original bug</option><option value="zero">Always return zero</option><option value="sum">Sum all prices</option></select>
 <pre id="function-code"></pre><button class="action" id="run-tests">Run both tests</button><pre id="test-output" role="status" aria-live="polite" aria-atomic="true">Choose a function and run the tests.</pre></section>
+
+<section id="green-test-trap" aria-labelledby="trap-title">
+  <small>PART 01 / BONUS CHALLENGE</small>
+  <h2 id="trap-title">The Green Test Trap: Can You Break the Fix?</h2>
+  <p>Three patches pass the empty-cart test. Can you find a single order that rules out two of them?</p>
+  <p class="credit">Inspired by Veera Marni’s suggestion to try two items and a coupon.</p>
+  <div class="slip">
+    <div class="row"><strong>Corner shop</strong><button id="clear-order">Reset</button></div>
+    <div class="row"><span>Pencil · $1.25</span><button id="add-pencil">+ Add pencil</button></div>
+    <div class="row"><span>Notebook · $2.50</span><button id="add-book">+ Add notebook</button></div>
+    <div class="row"><label for="discount">Coupon</label>
+      <select id="discount"><option value="">None</option><option value="SAVE20">SAVE20 · 20% off</option><option value="OLD">OLD · expired</option></select>
+    </div>
+    <div id="receipt" role="status"></div>
+    <button id="compare-cart">Run all three patches</button>
+  </div>
+  <div id="verdict" role="status" aria-atomic="true">Start with an empty cart or build your own order.</div>
+  <details><summary>Reveal the four test cases</summary>
+    <p>Each nonempty order has one pencil and one notebook. SAVE20 discounts the whole order. An expired code leaves the price unchanged.</p>
+    <table><thead><tr><th>Order</th><th>Due</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody id="test-grid"></tbody></table>
+    <p>A always returns zero. B sums prices but skips the discount. C sums prices and applies valid coupons. A single pencil exposes A. The discount is what separates B from C.</p>
+    <p>Try one more change. If C accepted every coupon, which row would catch it?</p>
+  </details>
+</section>
+<style>
+#green-test-trap{margin:2rem 0;background:#203a31;color:#fffdf2;padding:clamp(14px,4vw,32px);border-radius:12px;scroll-margin-top:12px}
+#green-test-trap h2{margin:10px 0;line-height:1.15;color:inherit}
+#green-test-trap small,#green-test-trap .credit{color:#dfebbd}
+#green-test-trap .credit{font:15px/1.5 Arial,sans-serif}
+#green-test-trap .slip{background:#fffbee;color:#203a31;padding:14px;border-radius:5px;font:16px/1.5 Arial,sans-serif}
+#green-test-trap .row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;border-bottom:1px dashed #a2ab97}
+#green-test-trap :is(button,select){background:white;color:#203a31;border:1px solid #687f70;padding:10px;border-radius:5px;font:bold 15px Arial,sans-serif;max-width:100%}
+#green-test-trap button:hover{background:#e6efda}
+#green-test-trap #compare-cart{background:#254a39;color:white;width:100%;padding:14px}
+#green-test-trap #compare-cart:hover{background:#386449}
+#green-test-trap #receipt{padding:12px 0;white-space:pre-line;font:15px/1.6 monospace}
+#green-test-trap #verdict{margin:14px 0;line-height:1.5}
+#green-test-trap .result{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:9px 0;font:bold 15px/1.4 monospace}
+#green-test-trap [data-ok="true"]{color:#bcf7b5}
+#green-test-trap [data-ok="false"]{color:#ffc4aa}
+#green-test-trap summary{cursor:pointer;text-decoration:underline}
+#green-test-trap table{width:100%;font-size:clamp(12px,3vw,15px);color:inherit}
+#green-test-trap :is(th,td){padding:5px 2px;text-align:center}
+</style>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const coupon = el('discount');
+  const money = cents => '$' + (cents / 100).toFixed(2);
+  let pencils = 0, books = 0;
+  const prompts = 'Order ready. Run the patches to compare totals.';
+  function order() {
+    const subtotal = pencils * 125 + books * 250;
+    const discount = coupon.value === 'SAVE20' ? subtotal / 5 : 0;
+    return { prices: [...Array(pencils).fill(125), ...Array(books).fill(250)],
+      subtotal, discount, due: subtotal - discount };
+  }
+  function refresh() {
+    const {subtotal, discount, due} = order();
+    const note = coupon.value === 'OLD' ? 'Expired code · no discount' : 'Discount ' + money(discount);
+    el('receipt').textContent = pencils + ' × pencil + ' + books + ' × notebook\nSubtotal ' +
+      money(subtotal) + ' · ' + note + '\nExpected total ' + money(due);
+    el('verdict').textContent = prompts;
+  }
+  el('add-pencil').onclick = () => { pencils++; refresh(); };
+  el('add-book').onclick = () => { books++; refresh(); };
+  coupon.onchange = refresh;
+  el('clear-order').onclick = () => { pencils = books = 0; coupon.value = ''; refresh(); };
+
+  // Reuse the two functions in the original lab. B deliberately skips the coupon.
+  function compare(prices, code) {
+    const sum = functions.sum(prices);
+    return [functions.zero(prices), sum, code === 'SAVE20' ? Math.round(sum * 0.8) : sum];
+  }
+  function mark(node, actual, expected) {
+    const ok = actual === expected;
+    node.dataset.ok = String(ok);
+    node.textContent = ok ? 'Pass' : 'Fail';
+  }
+  el('compare-cart').onclick = () => {
+    const {prices, discount, due} = order();
+    const panel = el('verdict');
+    panel.replaceChildren();
+    compare(prices, coupon.value).forEach((amount, i) => {
+      const row = document.createElement('div');
+      row.className = 'result';
+      const badge = document.createElement('span');
+      mark(badge, amount, due);
+      row.append('Patch ' + 'ABC'[i] + ' · ' + money(amount), badge);
+      panel.append(row);
+    });
+    panel.append(!prices.length ? 'Three green tests. What happens if you add a pencil?' :
+      discount ? 'Solved! A gives everything away. B overcharges by ' + money(discount) +
+      '. Only C gets this order right. Try the expired code next.' :
+      'You caught A. B and C still agree. Try SAVE20 on the same cart.');
+  };
+  el('green-test-trap').querySelector('details').ontoggle = event => {
+    const grid = el('test-grid');
+    if (!event.target.open || grid.rows.length) return;
+    for (const [name, prices, code, expected] of [
+      ['Empty', [], '', 0], ['Two items', [125,250], '', 375],
+      ['SAVE20', [125,250], 'SAVE20', 300], ['Expired', [125,250], 'OLD', 375]
+    ]) {
+      const row = grid.insertRow();
+      row.insertCell().textContent = name;
+      row.insertCell().textContent = money(expected);
+      for (const amount of compare(prices, code)) mark(row.insertCell(), amount, expected);
+    }
+  };
+  refresh();
+})();
+</script>
